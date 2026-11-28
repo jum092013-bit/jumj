@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d6e6f6">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>RETROUVER | Blé'12</title>
+<style>
+/* --p = 1 "pixel de design" : calculé en JS pour que tout s'adapte à l'écran (paysage ou portrait) */
+:root{--p:1px;--text:#1f2533;--muted:#5f6779;--accent:#3d7bff;
+ --glass:rgba(255,255,255,.85);--shadow:0 4px 14px rgba(70,90,130,.16)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:Roboto,"Segoe UI",-apple-system,sans-serif;color:var(--text);
+ background:linear-gradient(120deg,#cfe4f7 0%,#e1e6f7 50%,#e4d9f4 100%) fixed;
+ display:flex;flex-direction:column;overflow:hidden;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input{font:inherit;color:inherit}button{border:0;cursor:pointer}
+svg{display:block}
+
+/* En-tête */
+header{display:flex;align-items:center;justify-content:space-between;
+ padding:calc(26*var(--p)) calc(26*var(--p)) calc(8*var(--p))}
+.logo{display:flex;align-items:center;gap:calc(10*var(--p));font-weight:900;letter-spacing:calc(2*var(--p));
+ font-size:max(18px,calc(36*var(--p)))}
+.logo svg{width:max(20px,calc(34*var(--p)));height:max(20px,calc(34*var(--p)))}
+.logo b{color:var(--accent)}
+.gear{width:max(38px,calc(72*var(--p)));height:max(38px,calc(72*var(--p)));border-radius:50%;background:#fff;
+ box-shadow:var(--shadow);display:grid;place-items:center}
+.gear svg{width:55%;height:55%}
+
+/* Onglets */
+.tabs{display:flex;gap:calc(14*var(--p));padding:calc(14*var(--p)) calc(26*var(--p));overflow-x:auto;scrollbar-width:none}
+.tab{display:flex;align-items:center;gap:calc(10*var(--p));padding:calc(14*var(--p)) calc(26*var(--p));
+ border-radius:99px;background:var(--glass);box-shadow:var(--shadow);color:var(--muted);
+ font-size:max(12px,calc(24*var(--p)));white-space:nowrap;font-weight:500}
+.tab svg{width:max(14px,calc(28*var(--p)));height:max(14px,calc(28*var(--p)))}
+.tab .cut{stroke:#fff}
+.tab.on{background:var(--accent);color:#fff;font-weight:700;box-shadow:0 0 0 calc(3*var(--p)) #fff8,0 6px 18px rgba(61,123,255,.45)}
+.tab.on .cut{stroke:var(--accent)}
+
+/* Scène */
+.stage{flex:1;min-height:0;position:relative}
+.view{display:none;position:absolute;inset:0;overflow-y:auto;padding:6px 18px 16px}
+.view.on{display:block}
+#view-games.on{display:flex;flex-direction:column;justify-content:center;padding:0;overflow:hidden}
+
+/* Éventail de pochettes */
+.fan{position:relative;height:calc(400*var(--p));max-height:100%;touch-action:pan-y;user-select:none}
+.cover{position:absolute;left:50%;top:50%;width:calc(215*var(--p));height:calc(300*var(--p));
+ margin:calc(-150*var(--p)) 0 0 calc(-107.5*var(--p));border:max(2px,calc(5*var(--p))) solid #101216;
+ border-radius:calc(14*var(--p));overflow:hidden;color:#fff;cursor:pointer;
+ box-shadow:0 10px 26px rgba(20,30,60,.4);transition:transform .35s ease;
+ display:flex;flex-direction:column}
+.cover .band{background:#101216;font-size:max(8px,calc(16*var(--p)));font-weight:800;letter-spacing:calc(1.5*var(--p));
+ text-align:center;padding:calc(7*var(--p)) 0;text-transform:uppercase}
+.cover .ttl{flex:1;display:flex;align-items:flex-end;padding:calc(14*var(--p));
+ font-weight:900;line-height:1.1;font-size:max(10px,calc(30*var(--p)));word-break:break-word;text-shadow:0 2px 5px #0008}
+.cover .sz{padding:0 calc(14*var(--p)) calc(12*var(--p));font-size:max(8px,calc(17*var(--p)));opacity:.85;font-weight:700}
+.cover.ghost{background:rgba(255,255,255,.55);border:max(2px,calc(4*var(--p))) dashed #a9b4cb;color:var(--muted);box-shadow:none;
+ align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:max(10px,calc(24*var(--p)));padding:10px}
+
+.fan-cap{text-align:center;margin-top:calc(6*var(--p));font-weight:700;font-size:max(12px,calc(24*var(--p)));
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 20px}
+
+/* Tuiles consoles */
+.tiles{display:flex;align-items:flex-end;gap:calc(22*var(--p));overflow-x:auto;scrollbar-width:none;
+ padding:calc(26*var(--p)) calc(26*var(--p)) calc(24*var(--p));scroll-snap-type:x proximity}
+.tile{flex:none;width:calc(195*var(--p));height:calc(195*var(--p));border-radius:calc(36*var(--p));
+ border:1px solid #fff9;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;
+ justify-content:space-between;padding:calc(16*var(--p)) calc(8*var(--p)) calc(14*var(--p));text-align:center;
+ scroll-snap-align:center;transition:width .25s,height .25s,box-shadow .25s;font-weight:700;line-height:1.15}
+.tile.on{width:calc(232*var(--p));height:calc(232*var(--p));box-shadow:0 10px 26px rgba(255,160,40,.4),0 0 0 calc(3*var(--p)) #fff9}
+.tile .ico{height:calc(80*var(--p));display:flex;align-items:center;justify-content:center}
+.tile .ico svg{height:100%;width:auto;max-width:calc(150*var(--p))}
+.tile .ico i{font-style:italic;font-weight:900;font-size:max(12px,calc(36*var(--p)));color:#2c63c9;letter-spacing:-1px}
+.tile .nm{font-size:max(10px,calc(23*var(--p)))}
+.tile .ct{font-size:max(9px,calc(19*var(--p)));font-weight:500;color:#4f5667;margin-top:calc(3*var(--p))}
+.tile.on .nm{font-size:max(11px,calc(27*var(--p)))}
+
+/* Listes */
+h2{font-size:18px;margin:14px 2px 10px}
+.row{display:flex;align-items:center;gap:12px;background:var(--glass);box-shadow:var(--shadow);border-radius:18px;padding:12px;margin-bottom:10px}
+.ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-weight:900;color:#fff;flex:none;font-size:12px}
+.row .t{flex:1;min-width:0}.row .t b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t small{color:var(--muted)}
+.btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:12px;font-weight:700;font-size:13px}
+.btn.wide{width:100%;padding:13px;margin-top:6px}.btn.ghost{background:#fff;color:var(--accent)}
+.del{background:none;color:#e04b4b;font-size:22px;padding:4px 8px}
+.note{color:var(--muted);font-size:13px;line-height:1.6;background:var(--glass);border-radius:16px;padding:14px;margin:10px 0}
+.search{width:100%;padding:13px 16px;border-radius:30px;border:0;background:var(--glass);box-shadow:var(--shadow);outline:none;margin-bottom:12px}
+
+.bg{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.bg.show{display:flex}
+.modal{background:#fff;border-radius:24px;padding:22px;width:100%;max-width:400px}
+.modal h3{margin:0 0 8px}.modal p{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 12px;white-space:pre-line}
+.modal .btn{width:100%;margin-top:8px;padding:13px}
+#player{position:fixed;inset:0;z-index:50;background:#000;display:none}
+#player.show{display:block}
+#player iframe{width:100%;height:100%;border:0}
+#quit{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;z-index:2;width:42px;height:42px;border-radius:50%;background:#000a;color:#fff;font-size:20px;opacity:.8}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">
+  <svg viewBox="0 0 24 24"><path d="M6.5 2.5l2.4 5.2M17.5 2.5l-2.4 5.2" stroke="#3d7bff" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="12" cy="15" rx="8" ry="7.5" fill="#3d7bff"/></svg>
+  <span><b>R</b>ETROUVER</span>
+ </div>
+ <button class="gear" onclick="navigate('settings')" aria-label="Réglages">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#1f2533" stroke-width="4" stroke-dasharray="3.1 3.1"/><circle cx="12" cy="12" r="6.2" fill="#1f2533"/><circle cx="12" cy="12" r="2.6" fill="#fff"/></svg>
+ </button>
+</header>
+
+<nav class="tabs" id="tabs">
+ <button class="tab on" data-v="games"><svg viewBox="0 0 24 24"><rect x="1.5" y="6.5" width="21" height="12" rx="6" fill="currentColor"/><path class="cut" d="M7 9.8v5.4M4.3 12.5h5.4" stroke-width="1.8" stroke-linecap="round"/><circle class="cut" cx="16" cy="11.3" r="1.2" stroke-width="1.2" fill="none"/><circle class="cut" cx="18.6" cy="13.9" r="1.2" stroke-width="1.2" fill="none"/></svg>Jeux</button>
+ <button class="tab" data-v="recent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Récents</button>
+ <button class="tab" data-v="apps"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg>Émulateurs</button>
+ <button class="tab" data-v="anime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Animés</button>
+ <button class="tab" data-v="succes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>Succès</button>
+</nav>
+
+<div class="stage">
+ <section class="view on" id="view-games">
+  <div class="fan" id="fan"></div>
+  <div class="fan-cap" id="cap"></div>
+ </section>
+
+ <section class="view" id="view-recent">
+  <h2>Ajoutés récemment</h2><div id="recentList"></div>
+ </section>
+
+ <section class="view" id="view-apps">
+  <h2>Émulateurs</h2>
+  <input class="search" id="search" placeholder="Rechercher une console…" oninput="renderApps()">
+  <div id="appList"></div>
+  <div class="note">Les émulateurs s'installent séparément depuis une source officielle. RETROUVER sert de portail vers les applications compatibles.</div>
+ </section>
+
+ <section class="view" id="view-anime">
+  <h2>Regarder des animés en VF</h2>
+  <div class="note">Ces plateformes proposent des animés en toute légalité. Certaines ont une offre gratuite avec pubs ; le catalogue et la VF dépendent du titre et de ton pays.</div>
+  <div class="row"><div class="ic" style="background:#2b7de9">ADN</div><div class="t"><b>ADN</b><small>Animés VF et VOSTFR, offre gratuite avec pubs</small></div><button class="btn" onclick="openLink('https://animationdigitalnetwork.com')">Ouvrir</button></div>
+  <div class="row"><div class="ic" style="background:#f47521">CR</div><div class="t"><b>Crunchyroll</b><small>Très gros catalogue, VF sur de nombreux titres</small></div><button class="btn" onclick="openLink('https://www.crunchyroll.com/fr')">Ouvrir</button></div>
+  <div class="row"><div class="ic" style="background:#7a4fd6">TV</div><div class="t"><b>France.tv</b><small>Replay gratuit, dont des dessins animés et animés</small></div><button class="btn" onclick="openLink('https://www.france.tv')">Ouvrir</button></div>
+  <div class="row"><div class="ic" style="background:#e5484d">TF1</div><div class="t"><b>TF1+</b><small>Gratuit avec pubs, quelques animés</small></div><button class="btn" onclick="openLink('https://www.tf1.fr')">Ouvrir</button></div>
+  <div class="row"><div class="ic" style="background:#d93a3a">YT</div><div class="t"><b>YouTube officiel</b><small>Chaînes officielles des éditeurs</small></div><button class="btn" onclick="openLink('https://www.youtube.com/results?search_query=anime+VF+chaine+officielle')">Chercher</button></div>
+ </section>
+
+ <section class="view" id="view-succes">
+  <h2>Succès</h2>
+  <div class="note">Les succès rétro sont fournis par le service gratuit RetroAchievements, sur lequel tu crées un compte. Plusieurs émulateurs (RetroArch, par exemple) s'y connectent directement.</div>
+  <button class="btn wide" onclick="window.open('https://retroachievements.org','_blank')">Ouvrir RetroAchievements</button>
+ </section>
+
+ <section class="view" id="view-settings">
+  <h2>Réglages</h2>
+  <div class="row"><div class="t"><b>RETROUVER</b><small>Version 1.1 · by Blé'12</small></div></div>
+  <div class="note"><b>Utilisation responsable</b><br>Aucun jeu, BIOS ou fichier protégé n'est fourni par RETROUVER. Utilise uniquement des jeux que tu possèdes légalement.</div>
+  <div class="note"><b>Stockage</b><br>Tes jeux sont gardés sur ton appareil, dans le stockage de l'appli. Rien n'est envoyé sur Internet, sauf le chargement des émulateurs au premier lancement.</div>
+  <button class="btn wide" onclick="$('romInput').click()">Ajouter un jeu</button>
+  <button class="btn wide ghost" onclick="clearGames()">Vider ma bibliothèque</button>
+ </section>
+</div>
+
+<div class="tiles" id="tiles"></div>
+<input type="file" id="romInput" hidden multiple onchange="addGames(this.files)">
+
+<div id="player"><button id="quit" onclick="quit()" aria-label="Quitter le jeu">✕</button><iframe id="frame" allow="fullscreen; gamepad; autoplay"></iframe></div>
+
+<div class="bg" id="modal" onclick="if(event.target.id==='modal')closeModal()">
+ <div class="modal"><h3 id="mTitle"></h3><p id="mText"></p><div id="mActions"></div>
+  <button class="btn ghost" onclick="closeModal()">Fermer</button></div>
+</div>
+
+<script>
+// ===== ICÔNES DES CONSOLES (dessinées en SVG, aucune image protégée) =====
+const IC={
+ md:'<svg viewBox="0 0 80 50"><path d="M5 26C5 14 13 8 24 8h32c11 0 19 6 19 18 0 13-6 22-17 22-8 0-10-6-18-6s-10 6-18 6C11 48 5 39 5 26z" fill="#33353b"/><path d="M23 19v14M16 26h14" stroke="#111" stroke-width="5" stroke-linecap="round"/><circle cx="48" cy="29" r="4" fill="#111"/><circle cx="57" cy="25" r="4" fill="#111"/><circle cx="66" cy="21" r="4" fill="#111"/></svg>',
+ nes:'<svg viewBox="0 0 80 40"><rect x="3" y="4" width="74" height="32" rx="4" fill="#d8d8dc" stroke="#9a9aa2" stroke-width="2"/><rect x="7" y="8" width="66" height="24" fill="#3b3b40"/><path d="M20 14v12M14 20h12" stroke="#ddd" stroke-width="4"/><rect x="38" y="22" width="9" height="4" rx="2" fill="#aaa"/><circle cx="58" cy="22" r="4.5" fill="#d0343c"/><circle cx="68" cy="22" r="4.5" fill="#d0343c"/></svg>',
+ gb:'<svg viewBox="0 0 50 72"><rect x="3" y="2" width="44" height="68" rx="5" fill="#cfd0d6" stroke="#8d8e96" stroke-width="2"/><rect x="9" y="8" width="32" height="26" rx="3" fill="#4d5a6a"/><rect x="13" y="12" width="24" height="18" fill="#7ec3e6"/><path d="M15 48v12M9 54h12" stroke="#333" stroke-width="4"/><circle cx="34" cy="58" r="3.5" fill="#8a2f58"/><circle cx="41" cy="52" r="3.5" fill="#8a2f58"/></svg>',
+ gg:'<svg viewBox="0 0 80 46"><rect x="2" y="3" width="76" height="40" rx="12" fill="#2f3138"/><rect x="21" y="9" width="38" height="28" rx="3" fill="#111"/><rect x="24" y="12" width="32" height="22" fill="#3aa9e0"/><path d="M11 18v10M6 23h10" stroke="#aaa" stroke-width="3"/><circle cx="67" cy="20" r="3" fill="#aaa"/><circle cx="67" cy="29" r="3" fill="#aaa"/></svg>',
+ pad:'<svg viewBox="0 0 80 50"><path d="M6 24C6 13 14 8 25 8h30c11 0 19 5 19 16 0 12-5 22-15 22-8 0-9-7-19-7s-11 7-19 7C11 46 6 36 6 24z" fill="#b9bcc7" stroke="#8c90a0" stroke-width="2"/><path d="M23 18v12M17 24h12" stroke="#555" stroke-width="4"/><circle cx="53" cy="20" r="3" fill="#4a8dd8"/><circle cx="60" cy="26" r="3" fill="#d85a5a"/><circle cx="46" cy="26" r="3" fill="#59b36d"/><circle cx="53" cy="32" r="3" fill="#d6a640"/></svg>',
+ txt:t=>`<i>${t}</i>`
+};
+// ===== CONSOLES =====
+// ext = extensions reconnues pour classer un fichier automatiquement
+const consoles=[
+ {id:"all",name:"Toutes",color:"#ffe0b0",ext:[],app:"",ic:"pad"},
+ {id:"arcade",name:"MAME / Arcade",gl:"MAME",color:"#dccffc",ext:["zip"],app:"MAME",ic:"MAME"},
+ {id:"nes",name:"Nintendo NES",gl:"NES",color:"#ffc8dc",ext:["nes"],app:"NES.emu",ic:"nes"},
+ {id:"sms",name:"Sega Master System",gl:"SMS",color:"#ffd9c2",ext:["sms"],app:"RetroArch",ic:"nes"},
+ {id:"md",name:"Sega Genesis / Mega Drive",gl:"Genesis",color:"#ffc86a",ext:["md","gen","smd"],app:"MD.emu",ic:"md"},
+ {id:"gb",name:"Game Boy",gl:"GB",color:"#bdeed8",ext:["gb","gbc"],app:"Gambatte",ic:"gb"},
+ {id:"gg",name:"Game Gear",gl:"GG",color:"#bdeef2",ext:["gg"],app:"RetroArch",ic:"gg"},
+ {id:"snes",name:"Super Nintendo",gl:"SNES",color:"#e4d8f8",ext:["sfc","smc"],app:"Snes9x EX+",ic:"pad"},
+ {id:"n64",name:"Nintendo 64",gl:"N64",color:"#ffd0d4",ext:["n64","z64","v64"],app:"M64Plus FZ",ic:"pad"},
+ {id:"gba",name:"Game Boy Advance",gl:"GBA",color:"#c9e6ff",ext:["gba"],app:"mGBA",ic:"gg"},
+ {id:"nds",name:"Nintendo DS",gl:"DS",color:"#d9f0c8",ext:["nds"],app:"melonDS",ic:"gb"},
+ {id:"ps1",name:"PlayStation",gl:"PS1",color:"#d8d0fb",ext:["pbp","cue","bin","chd","iso"],app:"DuckStation",ic:"pad"},
+ {id:"psp",name:"PSP",gl:"PSP",color:"#cfe3ff",ext:["cso"],app:"PPSSPP",ic:"gg"},
+ {id:"dc",name:"Dreamcast",gl:"DC",color:"#ffe7b8",ext:["gdi","cdi"],app:"Flycast",ic:"pad"},
+ {id:"atari",name:"Atari 2600",gl:"A26",color:"#e8dfcd",ext:["a26"],app:"Stella",ic:"nes"},
+ {id:"neo",name:"Neo Geo",gl:"NEO",color:"#f4cdf0",ext:[],app:"RetroArch",ic:"NEO"}
+];
+let library=JSON.parse(localStorage.getItem("retrouverGames")||"[]");
+let current="md",index=0,P=1;
+
+// ===== OUTILS =====
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cleanName=n=>n.replace(/\.[^.]+$/,"").replace(/[_\-.]+/g," ").trim();
+const hue=s=>[...s].reduce((a,c)=>a*31+c.charCodeAt(0),7)%360;
+const byConsole=id=>id==="all"?library:library.filter(g=>g.console===id);
+const cInfo=id=>consoles.find(c=>c.id===id)||consoles[0];
+const guess=f=>{const e=f.name.split(".").pop().toLowerCase();const c=consoles.find(c=>c.ext.includes(e));return c?c.id:(current!=="all"?current:"arcade")};
+function scale(){ // 1 "pixel de design" = P pixels réels
+ P=innerHeight>innerWidth?innerWidth/640:Math.min(innerWidth/1334,innerHeight/750);
+ document.documentElement.style.setProperty("--p",P+"px");
+}
+
+// ===== NAVIGATION =====
+function navigate(v){
+ document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="view-"+v));
+ document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.v===v));
+ if(v==="recent")renderRecent();if(v==="apps")renderApps();
+}
+$("tabs").onclick=e=>{const t=e.target.closest(".tab");if(t)navigate(t.dataset.v)};
+
+// ===== TUILES =====
+function renderTiles(){
+ $("tiles").innerHTML=consoles.map(c=>{
+  const icon=IC[c.ic]?IC[c.ic]:IC.txt(c.ic);
+  return `<button class="tile ${c.id===current?"on":""}" data-id="${c.id}" style="background:${c.color}" onclick="selectConsole('${c.id}')">
+   <div class="ico">${icon}</div>
+   <div><div class="nm">${c.name}</div><div class="ct">${byConsole(c.id).length} jeux</div></div></button>`}).join("");
+ const on=document.querySelector(".tile.on");
+ if(on)on.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+}
+function selectConsole(id){current=id;index=0;renderTiles();renderFan();navigate("games")}
+
+// ===== ÉVENTAIL =====
+function renderFan(){
+ const list=byConsole(current),fan=$("fan");
+ if(!list.length){
+  fan.innerHTML=[-2,-1,0,1,2].map(o=>`<div class="cover ghost" onclick="$('romInput').click()" style="${pos(o)};z-index:${10-Math.abs(o)}">${o===0?"Touche pour<br>ajouter un jeu":""}</div>`).join("");
+  $("cap").textContent="Aucun jeu pour l'instant";return;
+ }
+ index=Math.max(0,Math.min(index,list.length-1));
+ fan.innerHTML=list.map((g,i)=>{
+  const o=i-index;if(Math.abs(o)>2)return"";
+  const h=hue(g.name);
+  return `<div class="cover" onclick="${o===0?`info('${g.id}')`:`go(${i})`}" style="${pos(o)};z-index:${10-Math.abs(o)};
+   background:linear-gradient(160deg,hsl(${h},68%,55%),hsl(${(h+55)%360},62%,30%))">
+   <div class="band">${cInfo(g.console).gl||cInfo(g.console).name}</div>
+   <div class="ttl">${esc(cleanName(g.name))}</div><div class="sz">${g.size}</div></div>`;
+ }).join("");
+ $("cap").textContent=`${cleanName(list[index].name)}  ·  ${index+1}/${list.length}`;
+}
+function pos(o){ // position, rotation et taille de chaque pochette de l'éventail
+ const x=o*118*P,y=(Math.abs(o)*22-(o===0?12:0))*P,r=o*6,s=o===0?1.08:.94;
+ return `transform:translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
+}
+function go(i){index=i;renderFan()}
+(()=>{let x0=null;const f=$("fan");
+ f.addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
+ f.addEventListener("touchend",e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>35)go(index+(d<0?1:-1))});
+})();
+addEventListener("resize",()=>{scale();renderFan()});
+
+// ===== BIBLIOTHÈQUE =====
+// Les fichiers sont stockés dans IndexedDB (sur l'appareil) ; la liste des noms est dans localStorage
+async function addGames(files){
+ for(const f of files){
+  const id=Date.now()*1000+Math.floor(Math.random()*1000);
+  try{await idbPut(id,f)}catch(e){modal("Stockage plein","Impossible de garder « "+f.name+" » sur cet appareil.");continue}
+  library.push({id,name:f.name,size:(f.size/1048576).toFixed(1)+" Mo",console:guess(f)});
+ }
+ save();$("romInput").value="";index=0;renderTiles();renderFan();
+}
+let db;
+const idb=()=>db||(db=new Promise((res,rej)=>{const r=indexedDB.open("retrouver",1);r.onupgradeneeded=()=>r.result.createObjectStore("roms");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+async function tx(mode,fn){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction("roms",mode);const r=fn(t.objectStore("roms"));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
+const idbPut=(k,v)=>tx("readwrite",s=>s.put(v,k)),idbGet=k=>tx("readonly",s=>s.get(k)),
+ idbDel=k=>tx("readwrite",s=>s.delete(k)),idbClear=()=>tx("readwrite",s=>s.clear());
+
+// ===== LANCEMENT DES JEUX (EmulatorJS : cœurs RetroArch dans la page) =====
+// Console de RETROUVER -> nom du cœur EmulatorJS. PSP, Dreamcast, PS2 et GameCube sont absents : trop lourds pour un navigateur.
+const CORES={nes:"nes",snes:"snes",gb:"gb",gba:"gba",nds:"nds",md:"segaMD",sms:"segaMS",gg:"segaGG",n64:"n64",ps1:"psx",atari:"atari2600",arcade:"arcade",neo:"arcade"};
+let romUrl;
+async function play(id){
+ const g=library.find(g=>g.id==id),blob=await idbGet(Number(id));
+ if(!g||!blob){modal("Jeu introuvable","Ajoute-le de nouveau pour pouvoir le lancer.");return}
+ romUrl=URL.createObjectURL(blob);
+ $("frame").srcdoc=`<!DOCTYPE html><body style="margin:0;background:#000;height:100vh"><div id="game" style="width:100%;height:100%"></div><script>
+EJS_player="#game";EJS_core="${CORES[g.console]}";EJS_gameUrl="${romUrl}";EJS_gameName=${JSON.stringify(g.name)};
+EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";EJS_startOnLoaded=true;<\/script>
+<script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script>`;
+ $("player").classList.add("show");
+ try{await document.documentElement.requestFullscreen();await screen.orientation.lock("landscape")}catch(e){}
+}
+function quit(){
+ $("frame").srcdoc="";$("player").classList.remove("show");
+ if(romUrl)URL.revokeObjectURL(romUrl);
+ try{screen.orientation.unlock();if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+}
+const save=()=>localStorage.setItem("retrouverGames",JSON.stringify(library));
+function removeGame(id){idbDel(Number(id));library=library.filter(g=>g.id!=id);save();renderTiles();renderFan();renderRecent()}
+function clearGames(){if(confirm("Supprimer tous les jeux de la bibliothèque ?")){idbClear();library=[];save();renderTiles();renderFan()}}
+function renderRecent(){
+ const l=[...library].reverse().slice(0,30);
+ $("recentList").innerHTML=(l.length?l.map(g=>`
+  <div class="row"><div class="ic" style="background:hsl(${hue(g.name)},60%,48%)">${cInfo(g.console).gl||""}</div>
+  <div class="t"><b>${esc(cleanName(g.name))}</b><small>${cInfo(g.console).name} · ${g.size}</small></div>
+  <button class="del" onclick="removeGame(${g.id})" aria-label="Supprimer">×</button></div>`).join(""):'<div class="note">Rien pour l\'instant. Ajoute ton premier jeu.</div>')
+  +'<button class="btn wide" onclick="$(\'romInput\').click()">Ajouter un jeu</button>';
+}
+
+// ===== ÉMULATEURS =====
+function renderApps(){
+ const q=$("search").value.toLowerCase();
+ $("appList").innerHTML=consoles.filter(c=>c.id!=="all"&&c.name.toLowerCase().includes(q)).map(c=>`
+  <div class="row"><div class="ic" style="background:#3d7bff">${(c.gl||"").slice(0,4)}</div>
+  <div class="t"><b>${c.name}</b><small>${c.app}</small></div><button class="btn" onclick="openEmu('${c.id}')">Ouvrir</button></div>`).join("");
+}
+function openEmu(id){const c=cInfo(id);
+ modal("Ouvrir "+c.app,"Installe un émulateur compatible depuis une source officielle. La compatibilité dépend de ton appareil.",
+ `<button class="btn" onclick="window.open('https://play.google.com/store/search?q=${encodeURIComponent(c.app)}&c=apps','_blank')">Chercher sur Google Play</button>`)}
+function info(id){const g=library.find(g=>g.id==id);if(!g)return;
+ const ok=CORES[g.console],c=cInfo(g.console);
+ modal(cleanName(g.name),ok?`${c.name} · ${g.size}`:`${c.name} · ${g.size}\nCette console est trop lourde pour le navigateur. Ouvre ce jeu avec ${c.app}.`,
+ (ok?`<button class="btn" onclick="closeModal();play(${g.id})">Jouer</button>`:"")+`<button class="btn ghost" onclick="removeGame(${g.id});closeModal()">Retirer de la bibliothèque</button>`)}
+function modal(t,p,a){$("mTitle").textContent=t;$("mText").textContent=p;$("mActions").innerHTML=a||"";$("modal").classList.add("show")}
+function closeModal(){$("modal").classList.remove("show")}
+
+function openLink(u){window.open(u,"_blank","noopener")}
+
+// ===== DÉMARRAGE =====
+scale();renderTiles();renderFan();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist(); // demande de garder les jeux
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
