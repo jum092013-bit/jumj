@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Génération 2.0</title>
+<style>
+:root{--bg:#060a15;--sf:#0e1630;--sf2:#16203f;--tx:#f2f5ff;--tx2:#8f9bb8;--ln:#222e52;--acc:#2f6bff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#060a15;--sf:#0e1630;--sf2:#16203f;--tx:#f2f5ff;--tx2:#8f9bb8;--ln:#222e52;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#060a15;--sf:#0e1630;--sf2:#16203f;--tx:#f2f5ff;--tx2:#8f9bb8;--ln:#222e52;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--sf2);border-radius:12px;padding:10px 14px}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.btn{background:var(--acc);color:#fff;font-weight:600}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(18px);padding:10px 16px 0}
+.row{display:flex;align-items:center;gap:10px}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.02em}.logo small{color:var(--tx2);font-weight:500;margin-left:4px}
+#pill{margin-left:auto;display:flex;gap:8px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:99px}
+#pill i{width:10px;height:10px;border-radius:50%;background:var(--acc)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:10px 0 8px;scrollbar-width:none}
+nav button{background:none;color:var(--tx2);font-weight:600;white-space:nowrap}
+nav button[aria-selected="true"]{background:var(--sf);color:var(--tx);box-shadow:inset 0 -2px 0 var(--acc)}
+main{padding:8px 16px 40px;max-width:980px;margin:auto}
+section{display:none}section.on{display:block}
+h2{font-size:22px;margin:22px 0 10px;letter-spacing:-.02em}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:26px 22px;min-height:230px;background:radial-gradient(120% 140% at 85% 0%,color-mix(in srgb,var(--acc) 55%,transparent),transparent 60%),var(--sf);border:1px solid var(--ln);display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.hero h1{margin:0;font-size:clamp(26px,6vw,40px);letter-spacing:-.03em;max-width:14em}
+.hero p{margin:0;color:var(--tx2);max-width:30em}
+.faces{position:absolute;right:18px;top:18px;display:grid;grid-template-columns:repeat(2,44px);gap:8px;transform:rotate(-8deg)}
+.faces b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 22%,var(--sf));border:1px solid var(--acc);font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.th{height:96px;display:grid;place-items:center;font-size:36px;letter-spacing:6px}
+.card .in{padding:10px 12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.card small{color:var(--tx2)}
+.card button{margin-top:8px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:100%;max-width:640px;margin:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button[aria-pressed="true"]{background:var(--acc);color:#fff}
+#boot{position:fixed;inset:0;z-index:30;background:#000;color:#fff;display:none;place-items:center;font-size:clamp(30px,9vw,60px);font-weight:700;letter-spacing:-.03em}
+#boot.on{display:grid;animation:b 1.2s ease forwards}
+@keyframes b{0%{opacity:0}25%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#boot.on{animation:none}}
+.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.field>span{color:var(--tx2);font-size:14px}
+input[type=text]{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:11px 12px;width:100%}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=color]{width:60px;height:40px;border:0;background:none}
+canvas{width:100%;max-width:360px;aspect-ratio:3/4;border-radius:18px;display:block;margin:auto;touch-action:none;background:#000}
+#chat{display:flex;flex-direction:column;gap:8px;min-height:240px;max-height:48vh;overflow:auto;padding:4px 0}
+.m{padding:10px 13px;border-radius:18px;max-width:86%}
+.m.b{background:var(--sf);border:1px solid var(--ln);align-self:flex-start}
+.m.u{background:var(--acc);color:#fff;align-self:flex-end}
+#play{position:fixed;inset:0;z-index:25;background:var(--bg);display:none;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}
+#play.on{display:flex}
+.pad{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.pad .dp{display:flex;gap:10px}.pad .dp button,.pad .fc button{width:64px;height:64px;border-radius:50%;font-size:20px;background:var(--sf2);touch-action:none;user-select:none}
+.pad .fc{display:flex;gap:8px}.pad .fc button{background:color-mix(in srgb,var(--acc) 25%,var(--sf));border:1px solid var(--acc)}
+video{width:100%;border-radius:14px;background:#000;max-height:320px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:40;display:none;max-width:90%;text-align:center}
+[hidden]{display:none!important}.two{display:grid;gap:16px}h3{font-size:15px;margin:16px 0 4px;color:var(--tx2)}@media(min-width:760px){.two{grid-template-columns:360px 1fr;align-items:start}}
+</style></head><body>
+<header>
+ <div class="row"><div class="logo">Génération<small>2.0</small></div>
+ <button id="pill" aria-label="Choisir ma console"><i></i><span id="pn">PS5</span></button></div>
+ <nav role="tablist"><button role="tab" data-t="jeux" aria-selected="true">Jeux</button><button role="tab" data-t="store" aria-selected="false">Boutique</button><button role="tab" data-t="media" aria-selected="false">Média</button><button role="tab" data-t="studio" aria-selected="false">Studio</button><button role="tab" data-t="ble" aria-selected="false">Blé 2</button></nav>
+</header>
+<main>
+<section id="jeux" class="on">
+ <div class="hero"><div class="faces" id="hf"></div><h1 id="ht"></h1><p>Ton téléphone devient la console que tu choisis. Importe tes propres jeux, joue avec la manette tactile ou crée les tiens dans le Studio.</p><div class="row"><button class="btn" id="chg">Changer de console</button></div></div>
+ <h2>Bibliothèque</h2>
+ <div class="row" style="margin-bottom:12px"><label class="btn" style="padding:10px 14px;border-radius:12px;cursor:pointer">+ Ajouter un jeu<input id="imp" type="file" multiple hidden></label></div>
+ <div class="chips" id="lf"></div><div class="grid" id="lib"></div>
+</section>
+<section id="store"><h2>Boutique</h2><div class="chips" id="sc"></div><div class="row" style="margin-bottom:12px"><button id="cn">Connecter mon compte</button></div><div class="grid" id="sl"></div><p style="color:var(--tx2);font-size:14px">Catalogue de démonstration. Les jeux se jouent avec ton propre compte et tes propres achats.</p></section><section id="media">
+ <h2>Média</h2>
+ <div class="card"><div class="in">
+  <label class="field"><span>Titre de la vidéo</span><input type="text" id="vt" placeholder="Ma meilleure partie"></label>
+  <video id="vpv" controls playsinline hidden></video><div class="row" style="margin:8px 0"><button id="vc">Filmer</button></div><label class="field"><span>Ou choisir une vidéo</span><input type="file" id="vf" accept="video/*"></label>
+  <button class="btn" id="vp">Publier la vidéo</button>
+ </div></div>
+ <h2>Fil</h2><div class="grid" id="feed" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"></div>
+</section>
+<section id="studio">
+ <h2>Studio</h2>
+ <div class="chips" id="sm"><button data-m="ed" aria-pressed="true">Éditeur 2D</button><button data-m="qk" aria-pressed="false">Modèles rapides</button></div>
+ <div id="ed"><canvas id="ec" aria-label="Scène" style="max-width:720px;aspect-ratio:2/1"></canvas>
+ <div class="row" style="margin:10px 0"><button class="btn" id="etest">▶ Tester</button><button id="epub">Publier</button></div>
+ <label class="field"><span>Titre</span><input type="text" id="et" value="Mon monde"></label>
+ <h3>Boîte à outils</h3><div class="chips" id="tb"></div>
+ <h3>Explorateur</h3><div class="chips" id="ex"></div>
+ <h3>Propriétés</h3><div id="pp"></div></div>
+ <div class="two" id="qk" hidden><div><canvas id="pv" aria-label="Aperçu du jeu"></canvas><p class="row" style="justify-content:center;color:var(--tx2)">Glisse sur l’aperçu pour jouer — <span id="pvh"></span></p></div>
+ <div id="sf"></div></div>
+</section>
+<section id="ble">
+ <h2>Blé 2</h2>
+ <div class="card"><div class="in"><div id="chat" aria-live="polite"></div>
+  <div class="chips" id="sg"></div>
+  <div class="row"><input type="text" id="ci" placeholder="Demande à Blé 2…"><button class="btn" id="cs">Envoyer</button></div></div></div>
+</section>
+</main>
+<div class="sheet" id="sh"><div class="panel"><div class="row"><h2 style="margin:0">Ma console</h2><button style="margin-left:auto" id="shx">Fermer</button></div><div class="chips" id="bc"></div><div class="chips" id="mc"></div></div></div>
+<div id="play"><div class="row"><b id="pt"></b><span id="ps" style="color:var(--tx2)"></span><button id="rg" style="margin-left:auto">● Enregistrer</button><button id="px">Quitter</button></div><canvas id="pc"></canvas><div class="pad"><div class="dp"><button id="pl" aria-label="Gauche">◀</button><button id="pr" aria-label="Droite">▶</button></div><div class="fc" id="pf"></div></div></div>
+<div class="sheet" id="dt"><div class="panel" id="dp"></div></div><div id="boot"></div><div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const B={"PlayStation":{a:"#2f6bff",l:"ps",m:["PS1","PS2","PS3","PS4","PS5","PSP","PS Vita"]},
+"Xbox":{a:"#2fa84f",l:"xb",m:["Xbox","Xbox 360","Xbox One","Series S","Series X"]},
+"Nintendo":{a:"#e4002b",l:"nin",m:["NES","SNES","N64","GameCube","Wii","Wii U","Switch","Switch 2","DS","3DS","Game Boy"]},
+"SEGA & Atari":{a:"#1b8bff",l:"sega",m:["Master System","Mega Drive","Saturn","Dreamcast","Game Gear","Atari 2600","Atari 7800","Jaguar","Lynx"]},
+"Neo Geo & PC Engine":{a:"#d9a400",l:"retro",m:["Neo Geo","Neo Geo Pocket","PC Engine"]},
+"PC portables":{a:"#7a4dff",l:"xb",m:["Steam Deck","ROG Ally","Legion Go"]},
+"Rétro & mini":{a:"#ff7a1a",l:"retro",m:["NES Mini","SNES Mini","Mega Drive Mini","PS Classic"]}};
+const F={ps:["✕","○","□","△"],xb:["A","B","X","Y"],nin:["B","A","Y","X"],sega:["A","B","C"],retro:["A","B"]};
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let st=ld("g12c",{b:"PlayStation",m:"PS5"}),mine=ld("g12g",[]),imps=ld("g12i",[]),vids=[];
+const built=[{id:"b1",title:"Pluie d’étoiles",mode:"catch",speed:1.2,hero:"🚀",item:"⭐",color:"#2f6bff",by:"Blé’12"},{id:"b2",title:"Météores",mode:"dodge",speed:1.6,hero:"🛸",item:"☄️",color:"#ff6a3d",by:"Blé’12"}];
+const toast=t=>{const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2600)};
+function go(t){$$("section").forEach(s=>s.classList.toggle("on",s.id===t));$$("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));if(t==="studio"){$("#qk").hidden?(stopPv(),edDraw()):prev()}else stopPv();scrollTo(0,0)}
+$$("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+function faces(el){el.innerHTML=F[B[st.b].l].map(x=>`<b>${x}</b>`).join("")}
+function applyC(boot){const c=B[st.b];document.documentElement.style.setProperty("--acc",c.a);$("#pn").textContent=st.m;$("#ht").textContent="Ta console : "+st.m;faces($("#hf"));sv("g12c",st);if(boot){const e=$("#boot");e.textContent=st.m;e.classList.remove("on");void e.offsetWidth;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1250)}}
+function pick(){$("#bc").innerHTML=Object.keys(B).map(k=>`<button aria-pressed="${k===st.b}" data-b="${k}">${k}</button>`).join("");$("#mc").innerHTML=B[st.b].m.map(m=>`<button aria-pressed="${m===st.m}" data-m="${m}">${m}</button>`).join("");
+ $$("#bc button").forEach(b=>b.onclick=()=>{st.b=b.dataset.b;st.m=B[st.b].m[0];pick()});
+ $$("#mc button").forEach(b=>b.onclick=()=>{st.m=b.dataset.m;$("#sh").classList.remove("on");applyC(1);lib()})}
+$("#pill").onclick=$("#chg").onclick=()=>{pick();$("#sh").classList.add("on")};$("#shx").onclick=()=>$("#sh").classList.remove("on");
+function setConsole(m){for(const k in B)if(B[k].m.includes(m)){st={b:k,m};applyC(1);lib();return true}return false}
+const all=()=>[...built,...mine];
+function thumb(g){return `<div class="th" style="background:linear-gradient(135deg,${g.color},#000a)">${g.hero}${g.item}</div>`}
+function lib(){$("#lf").innerHTML=["Tous","Créés","Importés","Boutique"].map(v=>`<button aria-pressed="${v===flt}" data-f2="${v}">${v}</button>`).join("");$$("[data-f2]").forEach(b=>b.onclick=()=>{flt=b.dataset.f2;lib()});$("#lib").innerHTML=(flt==="Importés"||flt==="Boutique"?[]:all().filter(g=>flt!=="Créés"||g.by==="Moi")).map(g=>`<div class="card">${thumb(g)}<div class="in"><b>${g.title}</b><small>${{catch:"Attrape",dodge:"Esquive",world:"Monde 2D"}[g.mode]} · ${g.by||"Moi"}</small><button class="btn" data-p="${g.id}">Jouer sur ${st.m}</button></div></div>`).join("")+imps.map((n,i)=>flt==="Créés"||(flt==="Importés"&&n.s)||(flt==="Boutique"&&!n.s)?"":`<div class="card"><div class="th" style="background:var(--sf2)">💿</div><div class="in"><b>${n.t}</b><small>${n.c} · ${n.r} · ${n.fps} FPS</small><button class="btn" data-i="${i}">Réglages</button></div></div>`).join("");
+ $$("[data-p]").forEach(b=>b.onclick=()=>play(all().find(g=>g.id===b.dataset.p)));
+ $$("[data-i]").forEach(b=>b.onclick=()=>detail(+b.dataset.i))}
+$("#imp").onchange=e=>{for(const f of e.target.files){const x=(f.name.split(".").pop()||"").toLowerCase();imps.push({t:f.name.replace(/\.[^.]+$/,""),c:x==="exe"?"PC Windows":(x.toUpperCase()||st.m),p:"Équilibré",r:"720p",fps:60})}sv("g12i",imps);lib();toast("Jeux ajoutés à la bibliothèque")};
+function engine(cv,c,hud){cv.style.aspectRatio="";cv.style.maxWidth="";const x=cv.getContext("2d"),W=cv.width=360,H=cv.height=480;let px=W/2,it=[],sc=0,li=3,f=0,run=1,ps=0,dir=0,raf,best=0;
+ const key=e=>{const d=e.type==="keydown";if(e.key==="ArrowLeft")dir=d?-1:0;if(e.key==="ArrowRight")dir=d?1:0};addEventListener("keydown",key);addEventListener("keyup",key);
+ const pm=e=>{const r=cv.getBoundingClientRect();px=Math.max(24,Math.min(W-24,(e.clientX-r.left)/r.width*W))};cv.onpointermove=pm;cv.onpointerdown=pm;
+ (function tick(){if(!run)return;raf=requestAnimationFrame(tick);if(ps)return;f++;px=Math.max(24,Math.min(W-24,px+dir*6));
+ if(f%Math.max(14,Math.round(46/c.speed))==0)it.push({x:20+Math.random()*(W-40),y:-20,v:(1.8+Math.random()*1.4)*c.speed});
+ x.fillStyle=c.color;x.fillRect(0,0,W,H);x.fillStyle="rgba(0,0,0,.5)";x.fillRect(0,0,W,H);x.font="34px serif";x.textAlign="center";x.textBaseline="middle";x.fillText(c.hero,px,H-40);
+ for(const i of it){i.y+=i.v;x.fillText(c.item,i.x,i.y);if(Math.abs(i.x-px)<30&&Math.abs(i.y-H+40)<32){i.d=1;c.mode==="catch"?sc++:li--}else if(i.y>H+20){i.d=1;c.mode==="catch"?li--:sc++}}
+ it=it.filter(i=>!i.d);if(li<=0){best=Math.max(best,sc);sc=0;li=3;it=[]}hud(sc,li,best)})();
+ return{stop(){run=0;cancelAnimationFrame(raf);removeEventListener("keydown",key);removeEventListener("keyup",key)},dir:d=>dir=d,pause(){ps=!ps}}}
+let eg;
+function play(g){$("#play").classList.add("on");$("#pt").textContent=g.title;eg=(g.parts?world:engine)($("#pc"),g,(s,l,b)=>$("#ps").textContent=`Score ${s} · Vies ${"♥".repeat(l)} · Record ${b}`);
+ const fs=F[B[st.b].l];$("#pf").innerHTML=fs.map((x,i)=>`<button ${i?"disabled":""} aria-label="${i?"Bouton":"Pause"}">${x}</button>`).join("");$("#pf button").onclick=()=>eg.pause();const fb=$$("#pf button");if(g.parts&&fb[1]){fb[1].disabled=false;fb[1].onclick=()=>eg.jump()}
+ for(const [id,d] of [["#pl",-1],["#pr",1]]){const b=$(id);b.onpointerdown=()=>eg.dir(d);b.onpointerup=b.onpointerleave=()=>eg.dir(0)}}
+$("#px").onclick=()=>{gr&&gr.stop();eg&&eg.stop();$("#play").classList.remove("on")};
+let sd={title:"Mon jeu",mode:"catch",speed:1.4,hero:"🚀",item:"⭐",color:"#2f6bff"},pe;
+const H_=["🚀","🐱","🦊","🛸","🧺"],I_=["⭐","🍎","💎","☄️","🪨"];
+function stopPv(){pe&&pe.stop();pe=null}
+function prev(){stopPv();pe=engine($("#pv"),sd,()=>{});$("#pvh").textContent=sd.mode==="catch"?"attrape les objets":"esquive les objets"}
+function form(){$("#sf").innerHTML=`<label class="field"><span>Titre</span><input type="text" id="s1" value="${sd.title}"></label>
+<div class="field"><span>Mode</span><div class="chips"><button data-k="mode" data-v="catch" aria-pressed="${sd.mode==="catch"}">Attrape</button><button data-k="mode" data-v="dodge" aria-pressed="${sd.mode==="dodge"}">Esquive</button></div></div>
+<div class="field"><span>Héros</span><div class="chips">${H_.map(e=>`<button data-k="hero" data-v="${e}" aria-pressed="${sd.hero===e}">${e}</button>`).join("")}</div></div>
+<div class="field"><span>Objets</span><div class="chips">${I_.map(e=>`<button data-k="item" data-v="${e}" aria-pressed="${sd.item===e}">${e}</button>`).join("")}</div></div>
+<label class="field"><span>Vitesse : ${sd.speed.toFixed(1)}</span><input type="range" id="s2" min="0.8" max="3" step="0.1" value="${sd.speed}"></label>
+<label class="field"><span>Couleur</span><input type="color" id="s3" value="${sd.color}"></label>
+<button class="btn" id="s4" style="width:100%">Publier le jeu</button>`;
+ $$("#sf [data-k]").forEach(b=>b.onclick=()=>{sd[b.dataset.k]=b.dataset.v;form();prev()});
+ $("#s1").oninput=e=>sd.title=e.target.value;$("#s2").onchange=e=>{sd.speed=+e.target.value;form();prev()};$("#s3").onchange=e=>{sd.color=e.target.value;prev()};$("#s4").onclick=publish}
+function publish(){const g={...sd,id:"u"+Date.now(),title:sd.title.trim()||"Sans titre",by:"Moi"};mine.push(g);sv("g12g",mine);lib();feed();toast("Jeu publié");go("jeux")}
+function feed(){const v=vids.map(x=>`<div class="card"><video src="${x.u}" controls playsinline></video><div class="in"><b>${x.t}</b><small>Vidéo · à l’instant</small></div></div>`).join("");
+ const g=mine.map(x=>`<div class="card">${thumb(x)}<div class="in"><b>${x.title}</b><small>Jeu publié par moi</small><button class="btn" data-f="${x.id}">Jouer</button></div></div>`).join("");
+ $("#feed").innerHTML=v+g||`<p style="color:var(--tx2)">Rien pour l’instant. Filme une vidéo ou publie un jeu depuis le Studio.</p>`;
+ $$("[data-f]").forEach(b=>b.onclick=()=>play(mine.find(x=>x.id===b.dataset.f)))}
+$("#vp").onclick=()=>{const f=pend||$("#vf").files[0];if(!f)return toast("Filme ou choisis une vidéo d’abord");vids.unshift({t:$("#vt").value.trim()||"Sans titre",u:URL.createObjectURL(f)});$("#vt").value="";$("#vf").value="";pend=null;const v=$("#vpv");v.hidden=true;v.removeAttribute("src");feed();toast("Vidéo publiée")};
+const COL={rouge:"#e5384b",bleu:"#2f6bff",vert:"#2fa66a",violet:"#8a4dff",orange:"#ff7a1a",rose:"#ff4fa3"};
+function say(t,u){const d=document.createElement("div");d.className="m "+(u?"u":"b");d.textContent=t;$("#chat").append(d);$("#chat").scrollTop=1e9}
+function ble(q){const t=q.toLowerCase();let done=[];
+ for(const k in B)for(const m of B[k].m)if(t.includes(m.toLowerCase())&&(!done.length)){const ok=m==="Xbox"&&t.includes("xbox ")?0:1;if(ok&&setConsole(m))return `C’est fait : ton téléphone est maintenant une ${m}.`}
+ if(/ajout/.test(t)){const k=/pi[eè]ce/.test(t)?"coin":/pi[eè]ge/.test(t)?"trap":/bloc|plateforme/.test(t)?"bloc":"";if(k){const[w,h]=SZ[k];ED.parts.push({k,x:100+Math.floor(Math.random()*50)*10,y:200,w,h,c:"#3c4a78"});ED.sel=ED.parts.length-1;edUI();edDraw();return "Ajouté dans l’éditeur du Studio."}}
+ if(/vite|rapide/.test(t)){sd.speed=Math.min(3,sd.speed+.4);done.push("plus rapide")}
+ if(/lent/.test(t)){sd.speed=Math.max(.8,sd.speed-.4);done.push("plus lent")}
+ if(/esquiv/.test(t)){sd.mode="dodge";sd.item="☄️";done.push("mode esquive")}
+ if(/attrap/.test(t)){sd.mode="catch";sd.item="⭐";done.push("mode attrape")}
+ for(const c in COL)if(t.includes(c)){sd.color=COL[c];done.push("couleur "+c)}
+ if(done.length){form();return "Studio mis à jour : "+done.join(", ")+". Ouvre l’onglet Studio pour tester."}
+ if(/publi/.test(t)){publish();return "Ton jeu est publié dans la bibliothèque et le fil Média."}
+ if(/vid|média|media/.test(t))return "Dans Média, tu filmes ou tu choisis une vidéo, tu lui donnes un titre et tu la publies dans le fil.";
+ if(/studio|jeu|code/.test(t))return "Dans le Studio, tu règles ton jeu et tu le publies. Dis-moi par exemple « plus rapide », « mode esquive » ou « couleur rouge ».";
+ if(/console|manette/.test(t))return "Appuie sur le nom de ta console en haut pour en choisir une, ou dis-moi par exemple « mets la Switch ».";
+ return "Je peux changer ta console, régler ton jeu dans le Studio et t’expliquer le Média. Essaie « mets la Switch » ou « plus rapide ».";}
+function send(){const v=$("#ci").value.trim();if(!v)return;$("#ci").value="";say(v,1);setTimeout(()=>say(ble(v)),350)}
+$("#cs").onclick=send;$("#ci").onkeydown=e=>{if(e.key==="Enter")send()};
+$("#sg").innerHTML=["Mets la Switch","Mode esquive","Plus rapide","Couleur rouge"].map(s=>`<button>${s}</button>`).join("");
+$$("#sg button").forEach(b=>b.onclick=()=>{$("#ci").value=b.textContent;send()});
+say("Salut, je suis Blé 2. Je change ta console et je règle ton jeu dans le Studio. Que veux-tu faire ?");
+let pend=null,rec=null,gr=null;
+function mkRec(s,done){const ch=[];let r;try{r=new MediaRecorder(s)}catch(e){toast("Enregistrement indisponible ici");return null}r.ondataavailable=e=>e.data.size&&ch.push(e.data);r.onstop=()=>done(new Blob(ch,{type:r.mimeType||"video/webm"}));r.start();return r}
+$("#vc").onclick=async()=>{if(rec){rec.stop();return}let cs;try{cs=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:true})}catch(e){return toast("Caméra bloquée : choisis une vidéo à la place")}
+const v=$("#vpv");v.hidden=false;v.muted=true;v.srcObject=cs;v.play();rec=mkRec(cs,b=>{cs.getTracks().forEach(t=>t.stop());v.srcObject=null;v.muted=false;pend=b;v.src=URL.createObjectURL(b);rec=null;$("#vc").textContent="Refilmer"});if(rec)$("#vc").textContent="■ Arrêter"};
+$("#rg").onclick=()=>{if(gr){gr.stop();return}const c=$("#pc");if(!c.captureStream)return toast("Enregistrement indisponible ici");const t=$("#pt").textContent;gr=mkRec(c.captureStream(30),b=>{vids.unshift({t:"Partie : "+t,u:URL.createObjectURL(b)});feed();gr=null;$("#rg").textContent="● Enregistrer";toast("Partie ajoutée à Média")});if(gr)$("#rg").textContent="■ Arrêter"};
+function detail(i){const g=imps[i];const ch=(k,a)=>`<div class="chips">${a.map(v=>`<button data-k="${k}" data-v="${v}" aria-pressed="${g[k]==v}">${v}${k==="fps"?" FPS":""}</button>`).join("")}</div>`;
+$("#dp").innerHTML=`<div class="row"><h2 style="margin:0">${g.t}</h2><button style="margin-left:auto" id="dx">Fermer</button></div><small style="color:var(--tx2)">${g.c} · sur ${st.m}</small><div class="field"><span>Profil</span>${ch("p",["Économie","Équilibré","Performance"])}</div><div class="field"><span>Résolution</span>${ch("r",["540p","720p","1080p"])}</div><div class="field"><span>Limite d’images</span>${ch("fps",[30,60])}</div><button class="btn" id="dl" style="width:100%">Lancer</button><button id="dd" style="width:100%;margin-top:8px">Retirer de la bibliothèque</button>`;
+$("#dt").classList.add("on");
+$$("#dp [data-k]").forEach(b=>b.onclick=()=>{g[b.dataset.k]=b.dataset.k==="fps"?+b.dataset.v:b.dataset.v;sv("g12i",imps);detail(i);lib()});
+$("#dx").onclick=()=>$("#dt").classList.remove("on");
+$("#dl").onclick=()=>toast("Le moteur d’émulation arrive avec l’APK. Tes réglages sont déjà enregistrés.");
+$("#dd").onclick=()=>{imps.splice(i,1);sv("g12i",imps);$("#dt").classList.remove("on");lib()}}
+let flt="Tous",sf="Tous";
+const CAT=[["Hollow Knight","Steam","🦋"],["Hades","Steam","🔥"],["Stardew Valley","Steam","🌾"],["Portal 2","Steam","🌀"],["Celeste","Epic","🏔️"],["Control","Epic","🔮"],["Alan Wake 2","Epic","🔦"],["The Witcher 3","GOG","🐺"],["Cyberpunk 2077","GOG","🤖"],["Disco Elysium","GOG","🕵️"]];
+function store(){$("#sc").innerHTML=["Tous","Steam","Epic","GOG"].map(v=>`<button aria-pressed="${v===sf}" data-s="${v}">${v}</button>`).join("");
+$("#sl").innerHTML=CAT.filter(c=>sf==="Tous"||c[1]===sf).map(c=>`<div class="card"><div class="th" style="background:var(--sf2)">${c[2]}</div><div class="in"><b>${c[0]}</b><small>${c[1]}</small><button class="btn" data-a="${c[0]}">Ajouter</button></div></div>`).join("");
+$$("#sc [data-s]").forEach(b=>b.onclick=()=>{sf=b.dataset.s;store()});
+$$("[data-a]").forEach(b=>b.onclick=()=>{const c=CAT.find(x=>x[0]===b.dataset.a);if(imps.some(n=>n.t===c[0]))return toast("Déjà dans ta bibliothèque");imps.push({t:c[0],c:c[1],s:1,p:"Équilibré",r:"720p",fps:60});sv("g12i",imps);lib();toast("Ajouté à ta bibliothèque")})}
+$("#cn").onclick=()=>toast("La connexion officielle "+(sf==="Tous"?"à ton compte":"à ton compte "+sf)+" se fera dans l’APK.");
+const ED={parts:[{k:"bloc",x:0,y:320,w:720,h:40,c:"#3c4a78"},{k:"bloc",x:220,y:250,w:120,h:20,c:"#3c4a78"},{k:"start",x:40,y:290,w:24,h:30},{k:"coin",x:260,y:215,w:24,h:24},{k:"trap",x:430,y:292,w:28,h:28},{k:"goal",x:650,y:270,w:36,h:50}],sel:-1};
+const SZ={bloc:[100,20],coin:[24,24],trap:[28,28],goal:[36,50],start:[24,30]},NM={bloc:"Bloc",coin:"Pièce",trap:"Piège",goal:"Arrivée",start:"Départ"};
+function dp(x,q){if(q.k==="bloc"){x.fillStyle=q.c;x.fillRect(q.x,q.y,q.w,q.h)}else{x.font=Math.min(q.w,q.h)+"px serif";x.textAlign="center";x.textBaseline="middle";x.fillText({coin:"🪙",trap:"🔺",goal:"🏁",start:"🟢"}[q.k],q.x+q.w/2,q.y+q.h/2)}}
+function edDraw(){const c=$("#ec"),x=c.getContext("2d");c.width=720;c.height=360;x.fillStyle="#0b1430";x.fillRect(0,0,720,360);x.strokeStyle="rgba(255,255,255,.06)";for(let i=0;i<=720;i+=20){x.beginPath();x.moveTo(i,0);x.lineTo(i,360);x.stroke()}for(let j=0;j<=360;j+=20){x.beginPath();x.moveTo(0,j);x.lineTo(720,j);x.stroke()}
+ED.parts.forEach((q,i)=>{dp(x,q);if(i===ED.sel){x.strokeStyle="#fff";x.lineWidth=2;x.strokeRect(q.x-2,q.y-2,q.w+4,q.h+4);x.lineWidth=1}})}
+function edUI(){$("#tb").innerHTML=Object.keys(NM).map(k=>`<button data-n="${k}">+ ${NM[k]}</button>`).join("");
+$("#ex").innerHTML=ED.parts.map((q,i)=>`<button aria-pressed="${i===ED.sel}" data-e="${i}">${NM[q.k]} ${i+1}</button>`).join("");
+const q=ED.parts[ED.sel];
+$("#pp").innerHTML=q?(q.k==="bloc"?`<label class="field"><span>Couleur</span><input type="color" id="pc1" value="${q.c}"></label><label class="field"><span>Largeur</span><input type="range" id="pw" min="20" max="720" step="20" value="${q.w}"></label><label class="field"><span>Hauteur</span><input type="range" id="ph" min="20" max="200" step="20" value="${q.h}"></label>`:"")+`<button id="pd">Supprimer</button>`:`<p style="color:var(--tx2)">Touche un objet de la scène pour le modifier.</p>`;
+if(q){const s=(id,f)=>{const e=$(id);if(e)e.oninput=()=>{f(e.value);edDraw()}};s("#pc1",v=>q.c=v);s("#pw",v=>q.w=+v);s("#ph",v=>q.h=+v);$("#pd").onclick=()=>{ED.parts.splice(ED.sel,1);ED.sel=-1;edUI();edDraw()}}
+$$("#tb [data-n]").forEach(b=>b.onclick=()=>{const k=b.dataset.n,[w,h]=SZ[k];if(k==="start"||k==="goal"){const o=ED.parts.findIndex(z=>z.k===k);if(o>-1)ED.parts.splice(o,1)}ED.parts.push({k,x:340,y:140,w,h,c:"#3c4a78"});ED.sel=ED.parts.length-1;edUI();edDraw()});
+$$("#ex [data-e]").forEach(b=>b.onclick=()=>{ED.sel=+b.dataset.e;edUI();edDraw()})}
+(()=>{const c=$("#ec");let d=null;const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*720,(e.clientY-r.top)/r.height*360]};
+c.onpointerdown=e=>{const[X,Y]=pt(e);let i=-1;ED.parts.forEach((q,j)=>{if(X>=q.x&&X<=q.x+q.w&&Y>=q.y&&Y<=q.y+q.h)i=j});ED.sel=i;d=i>-1?[X-ED.parts[i].x,Y-ED.parts[i].y]:null;c.setPointerCapture(e.pointerId);edUI();edDraw()};
+c.onpointermove=e=>{if(!d||ED.sel<0)return;const[X,Y]=pt(e),q=ED.parts[ED.sel];q.x=Math.max(0,Math.min(720-q.w,Math.round((X-d[0])/10)*10));q.y=Math.max(0,Math.min(360-q.h,Math.round((Y-d[1])/10)*10));edDraw()};
+c.onpointerup=()=>d=null})();
+const edGame=()=>({id:"u"+Date.now(),title:$("#et").value.trim()||"Mon monde",parts:JSON.parse(JSON.stringify(ED.parts)),hero:"🧱",item:"🏁",color:"#3c4a78",mode:"world",by:"Moi"});
+$("#etest").onclick=()=>play(edGame());
+$("#epub").onclick=()=>{mine.push(edGame());sv("g12g",mine);lib();feed();toast("Jeu publié");go("jeux")};
+$$("#sm button").forEach(b=>b.onclick=()=>{const e=b.dataset.m==="ed";$("#ed").hidden=!e;$("#qk").hidden=e;$$("#sm button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(e){stopPv();edDraw()}else prev()});
+function world(cv,g,hud){cv.onpointermove=cv.onpointerdown=null;cv.style.aspectRatio="2/1";cv.style.maxWidth="720px";const x=cv.getContext("2d"),W=cv.width=720,H=cv.height=360,P=g.parts,S=P.find(q=>q.k==="start")||{x:40,y:280},bl=P.filter(q=>q.k==="bloc");
+let p,dir=0,run=1,ps=0,raf,sc=0,li=3,win=0,best=0,cn;
+const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+const spawn=()=>{p={x:S.x,y:S.y,w:22,h:30,vy:0,on:0}};
+const reset=()=>{spawn();cn=P.filter(q=>q.k==="coin").map(q=>({...q}));sc=0};reset();
+const jump=()=>{if(p.on){p.vy=-11.5;p.on=0}};
+const key=e=>{const d=e.type==="keydown";if(e.key==="ArrowLeft")dir=d?-1:0;if(e.key==="ArrowRight")dir=d?1:0;if(d&&(e.key==="ArrowUp"||e.key===" "))jump()};
+addEventListener("keydown",key);addEventListener("keyup",key);
+const die=()=>{li--;if(li<=0){best=Math.max(best,sc);li=3;reset()}else spawn()};
+(function tick(){if(!run)return;raf=requestAnimationFrame(tick);if(ps)return;
+if(win){win--;if(!win){best=Math.max(best,sc);li=3;reset()}}else{
+p.x=Math.max(0,Math.min(W-p.w,p.x+dir*4));for(const b of bl)if(hit(p,b))p.x=dir>0?b.x-p.w:b.x+b.w;
+p.vy+=.6;p.y+=p.vy;p.on=0;for(const b of bl)if(hit(p,b)){if(p.vy>0){p.y=b.y-p.h;p.on=1}else p.y=b.y+b.h;p.vy=0}
+if(p.y>H+60)die();
+for(const q of cn)if(!q.t&&hit(p,q)){q.t=1;sc++}
+for(const q of P){if(q.k==="trap"&&hit(p,{x:q.x+4,y:q.y+4,w:q.w-8,h:q.h-8}))die();if(q.k==="goal"&&hit(p,q))win=90}}
+x.fillStyle="#0b1430";x.fillRect(0,0,W,H);P.forEach(q=>q.k!=="start"&&q.k!=="coin"&&dp(x,q));cn.forEach(q=>q.t||dp(x,q));
+x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--acc")||"#2f6bff";x.fillRect(p.x,p.y,p.w,p.h);x.fillStyle="#fff";x.fillRect(p.x+5,p.y+7,4,5);x.fillRect(p.x+13,p.y+7,4,5);
+if(win){x.fillStyle="#fff";x.font="bold 36px sans-serif";x.textAlign="center";x.fillText("Niveau réussi !",W/2,H/2)}
+hud(sc,li,best)})();
+return{stop(){run=0;cancelAnimationFrame(raf);removeEventListener("keydown",key);removeEventListener("keyup",key)},dir:d=>dir=d,pause(){ps=!ps},jump}}
+applyC(0);lib();feed();form();store();edUI();edDraw();
+</script></body></html>
